@@ -1,4 +1,4 @@
-import { TipoPlan } from "./tipoPlan";
+import { ServicioContratado } from "./servicioContratado";
 
 export interface Cliente {
   id: number;
@@ -8,9 +8,12 @@ export interface Cliente {
   fechaNacimiento?: Date | null;
   direccion?: string;
   telefono: string;
-  tipoPlanId: number;
-  tipoPlan?: TipoPlan;
+  celular: string;
   ci: string;
+  responsablePago: string;
+  formaPago: string;
+  observaciones: string;
+  servicios?: ServicioContratado[];
 }
 
 
