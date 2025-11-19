@@ -3,16 +3,12 @@ import Link from "next/link";
 
 const links = [
   {
-    href: "/",
-    name: "Inicio",
+    href: "/servicios",
+    name: "Servicios",
   },
   {
-    href: "/registro",
-    name: "Registro",
-  },
-  {
-    href: "/pages/backoffice/login",
-    name: "Login",
+    href: "/beneficios",
+    name: "Beneficios",
   },
 ];
 
@@ -26,6 +22,13 @@ return (
         width={64}
         height={64}
       />
+         <Link
+          key="/"
+          href="/"
+          className="text-gray-700 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white text-sm sm:text-base transition-colors"
+        >
+          Inicio
+        </Link>
     </div>
 
     <div className="flex flex-wrap gap-3 justify-center sm:justify-end w-full sm:w-auto">

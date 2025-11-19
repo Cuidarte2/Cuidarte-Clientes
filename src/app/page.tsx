@@ -11,10 +11,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
-import InstagramIcon from '@mui/icons-material/Instagram';
-import FacebookIcon from '@mui/icons-material/Facebook';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
-import Link from 'next/link';
 import RevealOnScroll from '@/app/components/RevealOnScroll'
 import { MotionTypography } from './components/MotionTypography';
 import useClientes from './hook/useClientes';
@@ -34,26 +31,25 @@ export default function HomePage() {
     obtenerFondo();
   }, []);
 
-type FormErrorsMapped = {
-  [K in keyof Partial<Cliente>]: string | null;
-};
+  type FormErrorsMapped = {
+    [K in keyof Partial<Cliente>]: string | null;
+  };
 
-type FormErrors = {
-  id?: string | null;
-  nombre?: string | null;
-  apellido?: string | null;
-  email?: string | null;
-  fechaNacimiento?: string | null;
-  direccion?: string | null;
-  telefono?: string | null;
-  celular?: string | null;
-  ci?: string | null;
-  responsablePago?: string | null;
-  formaPago?: string | null;
-  observaciones?: string | null;
-  // ahora es un array de errores por fila
-  servicios?: (string | null)[];
-};
+  type FormErrors = {
+    id?: string | null;
+    nombre?: string | null;
+    apellido?: string | null;
+    email?: string | null;
+    fechaNacimiento?: string | null;
+    direccion?: string | null;
+    telefono?: string | null;
+    celular?: string | null;
+    ci?: string | null;
+    responsablePago?: string | null;
+    formaPago?: string | null;
+    observaciones?: string | null;
+    servicios?: (string | null)[];
+  };
 
 
 
@@ -86,18 +82,16 @@ type FormErrors = {
 
   const validateEmail = (v?: string | null) => {
     if (!v) return 'Obligatorio';
-    // regex simple y práctica
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? null : 'Email inválido';
   };
 
   const validatePhone = (v?: string | null) => {
     if (!v) return 'Obligatorio';
-    // permite + al inicio y luego dígitos, o solo dígitos
     return /^[+]?[\d\s()-]{6,}$/.test(v) ? null : 'Teléfono inválido';
   };
 
   const validateDate = (v?: string | Date | null) => {
-    if (!v) return null; // opcional — si lo querés obligatorio usar isRequired
+    if (!v) return null;
     const d = typeof v === 'string' ? new Date(v) : v;
     return isNaN(d?.getTime?.()) ? 'Fecha inválida' : null;
   };
@@ -109,22 +103,17 @@ type FormErrors = {
     return null;
   };
 
-  /* ---------- Manejadores ---------- */
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
 
-    // sanitizar teléfonos: permitir + y dígitos, espacios y paréntesis, guiones
     if (name === 'telefono' || name === 'celular') {
-      // Reemplaza cualquier caracter no permitido
       const sanitized = value.replace(/[^+\d\s()-]/g, '');
       setFormData((prev) => ({ ...prev, [name]: sanitized }));
-      // validar en el cambio
       setErrors((prev) => ({ ...prev, [name]: validatePhone(sanitized) }));
       return;
     }
 
-    // para fecha si te viene como input type="date", lo guardamos como Date
     if (name === 'fechaNacimiento') {
       const dateValue = value ? new Date(value) : undefined;
       setFormData((prev) => ({ ...prev, [name]: dateValue }));
@@ -132,7 +121,6 @@ type FormErrors = {
       return;
     }
 
-    // tipoPlanId si lo manejás
     if (name === 'tipoPlanId') {
       const parsed = parseInt(value || '0', 10);
       setFormData((prev) => ({ ...prev, [name]: Number.isNaN(parsed) ? undefined : parsed }));
@@ -140,7 +128,6 @@ type FormErrors = {
     }
 
     setFormData((prev) => ({ ...prev, [name]: value }));
-    // validación básica por campo (puedes extender)
     if (name === 'email') setErrors((prev) => ({ ...prev, email: validateEmail(value) }));
     if (name === 'nombre') setErrors((prev) => ({ ...prev, nombre: isRequired(value) }));
     if (name === 'apellido') setErrors((prev) => ({ ...prev, apellido: isRequired(value) }));
@@ -153,7 +140,6 @@ type FormErrors = {
       const current = { ...copy[index] };
 
       if (field === 'horas') {
-        // permitir vacío -> null; si tiene contenido parsear a entero
         const trimmed = value.trim();
         current.horas = trimmed === '' ? null : Math.trunc(Number(trimmed));
       } else {
@@ -164,18 +150,16 @@ type FormErrors = {
 
       copy[index] = current;
 
-      // validar inmediatamente la fila
-  setErrors((prevErr) => {
-  const svcArr = prevErr.servicios ? [...prevErr.servicios] : Array(copy.length).fill(null);
-  svcArr[index] = validateServicioHoras(current.horas);
-  return { ...prevErr, servicios: svcArr };
-});
+      setErrors((prevErr) => {
+        const svcArr = prevErr.servicios ? [...prevErr.servicios] : Array(copy.length).fill(null);
+        svcArr[index] = validateServicioHoras(current.horas);
+        return { ...prevErr, servicios: svcArr };
+      });
 
       return copy;
     });
   };
 
-  /* ---------- Validación completa antes de enviar ---------- */
 
   const validateAll = () => {
     const newErrors: FormErrors = {};
@@ -183,17 +167,14 @@ type FormErrors = {
     newErrors.apellido = isRequired(formData.apellido as string);
     newErrors.email = validateEmail(formData.email as string);
     newErrors.telefono = validatePhone(formData.telefono as string);
-    // celular opcional: si se completa, validar formato
     newErrors.celular = formData.celular ? validatePhone(formData.celular) : null;
     newErrors.ci = isRequired(formData.ci as string);
     newErrors.fechaNacimiento = validateDate(formData.fechaNacimiento as string | Date | undefined | null);
 
-    // servicios
     const svcErrors = servicios.map((s) => validateServicioHoras(s.horas));
     newErrors.servicios = svcErrors;
 
     setErrors(newErrors);
-    // si algún error es no-null, falla
     const hasErrors =
       Object.values(newErrors).some((v) => {
         if (Array.isArray(v)) return v.some((x) => x !== null);
@@ -203,7 +184,6 @@ type FormErrors = {
     return !hasErrors;
   };
 
-  /* ---------- Envío ---------- */
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -314,7 +294,8 @@ type FormErrors = {
             </MotionTypography>
             <Typography color="text.secondary" sx={{ maxWidth: 800, mx: 'auto', lineHeight: 1.6 }}>
               Cuidarte: así nos definimos…
-              Concebimos los cuidados como un verdadero arte, en el sentido de saber trasmitir toda la empatía y entrega a quienes lo requieren. Somos un equipo multidisciplinario dedicados a brindar cuidados profesionales
+              Concebimos los cuidados como un verdadero arte, en el sentido de saber trasmitir toda la empatía y entrega a quienes lo requieren.
+              Somos un equipo multidisciplinario dedicados a brindar cuidados profesionales con más de 20 años de experiencia y formación en cuidados.
             </Typography>
           </Box>
 
@@ -333,158 +314,203 @@ type FormErrors = {
               Nuestra Visión
             </MotionTypography>
             <Typography color="text.secondary" sx={{ maxWidth: 800, mx: 'auto', lineHeight: 1.6 }}>
-              Brindar tranquilidad, tanto a la familia como a la persona que requiere cuidados es fundamental, por lo que nuestra tarea debe ser realizada por profesionales comprometidos y experiencia, quienes mediante la empatía y la practicidad podrán brindar soluciones a quienes estén afrontando un quebranto de salud.
+              Brindar tranquilidad, tanto a la familia como a la persona que requiere cuidados, es fundamental, por lo que nuestra tarea debe ser realizada por profesionales comprometidos y experientes, quienes mediante la empatía y la practicidad podrán brindar soluciones a quienes estén afrontando un quebranto de salud.
             </Typography>
           </Box>
+          {/* Filosofia */}
+          <Box textAlign="center" mb={{ xs: 4, md: 6 }} px={{ xs: 2, md: 0 }}>
+  <MotionTypography
+    variant="h4"
+    initial={{ opacity: 0, x: 30 }}
+    whileInView={{ opacity: 1, x: 0 }}
+    viewport={{ once: true }}
+    whileHover={{ color: 'primary.dark', scale: 1.02 }}
+    transition={{ type: 'spring', stiffness: 200 }}
+    gutterBottom
+    sx={{ cursor: 'pointer' }}
+  >
+    Nuestra Filosofía
+  </MotionTypography>
+
+  <Box sx={{ maxWidth: 800, mx: 'auto', textAlign: 'left' }}>
+    <Typography paragraph color="text.secondary" sx={{ lineHeight: 1.8 }}>
+      Nos sentimos comprometidos con jerarquizar los cuidados de nuestra comunidad, brindando el máximo profesionalismo. Contamos con personal altamente calificado, vocación de servicio, supervisión permanente y un equipo dedicado a atender todas las inquietudes que surjan ante situaciones de salud que generan incertidumbre.
+    </Typography>
+
+    <Typography paragraph color="text.secondary" sx={{ lineHeight: 1.8 }}>
+      Concebimos los cuidados como una profesión que debe ser jerarquizada y valorada como tal. En ese sentido, defendemos los pilares del Sistema Nacional Integrado de Cuidados.
+    </Typography>
+
+    <Typography paragraph color="text.secondary" sx={{ lineHeight: 1.8 }}>
+      Como organización de la sociedad civil, nos comprometemos a generar acciones con la comunidad que contribuyan a resolver los cuidados entre todos/as. El trabajo en red es indispensable para fortalecer estos vínculos.
+    </Typography>
+
+    <Typography variant="subtitle1" gutterBottom sx={{ mt: 3 }}>
+      ¿Cómo lo hacemos?
+    </Typography>
+    <Typography paragraph color="text.secondary" sx={{ lineHeight: 1.8 }}>
+      Mediante capacitación y formación permanente, desarrollando habilidades personales y promoviendo el autocuidado como rol activo en la recuperación. Educamos al cuidador/a, a la familia y a nuestros socios, pilares fundamentales para lograr la excelencia del servicio.
+    </Typography>
+
+    <Typography variant="subtitle1" gutterBottom sx={{ mt: 3 }}>
+      Promoción y prevención
+    </Typography>
+    <Typography paragraph color="text.secondary" sx={{ lineHeight: 1.8 }}>
+      Trabajamos con las personas en la promoción de salud y prevención, herramientas fundamentales para el buen vivir. Esta es nuestra forma de contribuir al bienestar, generando vínculos de confianza que transmitan profesionalismo y compromiso.
+    </Typography>
+  </Box>
+</Box>
+
+          {/* Instagram */}
           <div
             className="elfsight-app-c59f9ef4-7e7a-456c-aede-386b4a062036"
             data-elfsight-app-lazy
           ></div>
- <Box
-      component="form"
-      onSubmit={handleSubmit}
-      sx={{
-        maxWidth: '70%',
-        mx: 'auto',
-        mb: 6,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 2,
-        px: 2,
-      }}
-    >
-      <Typography variant="h5" textAlign="center">
-        Registrate para recibir más información
-      </Typography>
+          <Box
+            component="form"
+            onSubmit={handleSubmit}
+            sx={{
+              maxWidth: '70%',
+              mx: 'auto',
+              mb: 6,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 2,
+              px: 2,
+            }}
+          >
+            <Typography variant="h5" textAlign="center">
+              Registrate para recibir más información
+            </Typography>
 
-      <TextField
-        label="Cédula"
-        name="ci"
-        value={formData.ci ?? ''}
-        onChange={handleChange}
-        required
-        error={!!errors.ci}
-        helperText={errors.ci ?? ''}
-      />
+            <TextField
+              label="Cédula"
+              name="ci"
+              value={formData.ci ?? ''}
+              onChange={handleChange}
+              required
+              error={!!errors.ci}
+              helperText={errors.ci ?? ''}
+            />
 
-      <TextField
-        label="Nombre"
-        name="nombre"
-        value={formData.nombre ?? ''}
-        onChange={handleChange}
-        required
-        error={!!errors.nombre}
-        helperText={errors.nombre ?? ''}
-      />
+            <TextField
+              label="Nombre"
+              name="nombre"
+              value={formData.nombre ?? ''}
+              onChange={handleChange}
+              required
+              error={!!errors.nombre}
+              helperText={errors.nombre ?? ''}
+            />
 
-      <TextField
-        label="Apellido"
-        name="apellido"
-        value={formData.apellido ?? ''}
-        onChange={handleChange}
-        required
-        error={!!errors.apellido}
-        helperText={errors.apellido ?? ''}
-      />
+            <TextField
+              label="Apellido"
+              name="apellido"
+              value={formData.apellido ?? ''}
+              onChange={handleChange}
+              required
+              error={!!errors.apellido}
+              helperText={errors.apellido ?? ''}
+            />
 
-      <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <DatePicker
-          label="Fecha de Nacimiento"
-          value={formData.fechaNacimiento ? dayjs(formData.fechaNacimiento) : null}
-          onChange={(newValue: Dayjs | null) =>
-            setFormData((prev) => ({ ...prev, fechaNacimiento: newValue ? newValue.toDate() : null }))
-          }
-          slotProps={{ textField: { helperText: errors.fechaNacimiento ?? '', error: !!errors.fechaNacimiento } }}
-        />
-      </LocalizationProvider>
+            <LocalizationProvider dateAdapter={AdapterDayjs}>
+              <DatePicker
+                label="Fecha de Nacimiento"
+                value={formData.fechaNacimiento ? dayjs(formData.fechaNacimiento) : null}
+                onChange={(newValue: Dayjs | null) =>
+                  setFormData((prev) => ({ ...prev, fechaNacimiento: newValue ? newValue.toDate() : null }))
+                }
+                slotProps={{ textField: { helperText: errors.fechaNacimiento ?? '', error: !!errors.fechaNacimiento } }}
+              />
+            </LocalizationProvider>
 
-      <TextField
-        label="Dirección"
-        name="direccion"
-        value={formData.direccion ?? ''}
-        onChange={handleChange}
-        error={!!errors.direccion}
-        helperText={errors.direccion ?? ''}
-      />
+            <TextField
+              label="Dirección"
+              name="direccion"
+              value={formData.direccion ?? ''}
+              onChange={handleChange}
+              error={!!errors.direccion}
+              helperText={errors.direccion ?? ''}
+            />
 
-      <TextField
-        label="Email"
-        name="email"
-        value={formData.email ?? ''}
-        onChange={handleChange}
-        type="email"
-        required
-        error={!!errors.email}
-        helperText={errors.email ?? ''}
-      />
+            <TextField
+              label="Email"
+              name="email"
+              value={formData.email ?? ''}
+              onChange={handleChange}
+              type="email"
+              required
+              error={!!errors.email}
+              helperText={errors.email ?? ''}
+            />
 
-      <TextField
-        label="Teléfono"
-        name="telefono"
-        value={formData.telefono ?? ''}
-        onChange={handleChange}
-        required
-        error={!!errors.telefono}
-        helperText={errors.telefono ?? 'Permite "+" y dígitos'}
-      />
+            <TextField
+              label="Teléfono"
+              name="telefono"
+              value={formData.telefono ?? ''}
+              onChange={handleChange}
+              required
+              error={!!errors.telefono}
+              helperText={errors.telefono ?? 'Permite "+" y dígitos'}
+            />
 
-      <TextField
-        label="Celular"
-        name="celular"
-        value={formData.celular ?? ''}
-        onChange={handleChange}
-        required
-        error={!!errors.celular}
-        helperText={errors.celular ?? ''}
-      />
+            <TextField
+              label="Celular"
+              name="celular"
+              value={formData.celular ?? ''}
+              onChange={handleChange}
+              required
+              error={!!errors.celular}
+              helperText={errors.celular ?? ''}
+            />
 
-      <TextField
-        label="Responsable de Pago"
-        name="responsablePago"
-        value={formData.responsablePago ?? ''}
-        onChange={handleChange}
-        required
-      />
+            <TextField
+              label="Responsable de Pago"
+              name="responsablePago"
+              value={formData.responsablePago ?? ''}
+              onChange={handleChange}
+              required
+            />
 
-      <TextField label="Forma de Pago" name="formaPago" value={formData.formaPago ?? ''} onChange={handleChange} required />
+            <TextField label="Forma de Pago" name="formaPago" value={formData.formaPago ?? ''} onChange={handleChange} required />
 
-      <TextField
-        label="Observaciones"
-        name="observaciones"
-        value={formData.observaciones ?? ''}
-        onChange={handleChange}
-        required
-        multiline
-      />
+            <TextField
+              label="Observaciones"
+              name="observaciones"
+              value={formData.observaciones ?? ''}
+              onChange={handleChange}
+              required
+              multiline
+            />
 
-      <Typography variant="h6" sx={{ mt: 3 }}>
-        Servicios Contratados
-      </Typography>
+            <Typography variant="h6" sx={{ mt: 3 }}>
+              Servicios Contratados
+            </Typography>
 
-      {servicios.map((s, index) => (
-        <Box key={index} sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
-          <TextField
-            label="Servicio"
-            value={s.servicio ?? ''}
-            onChange={(e) => handleServicioChange(index, 'servicio', e.target.value)}
-            fullWidth
-          />
-          <TextField
-            label="Horas contratadas"
-            value={s.horas ?? ''}
-            onChange={(e) => handleServicioChange(index, 'horas', e.target.value)}
-            sx={{ width: 120 }}
-            inputProps={{ inputMode: 'numeric', pattern: '\\d*', min: 0 }}
-            error={!!(errors.servicios && errors.servicios[index])}
-            helperText={errors.servicios ? errors.servicios[index] ?? '' : ''}
-          />
-        </Box>
-      ))}
+            {servicios.map((s, index) => (
+              <Box key={index} sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+                <TextField
+                  label="Servicio"
+                  value={s.servicio ?? ''}
+                  onChange={(e) => handleServicioChange(index, 'servicio', e.target.value)}
+                  fullWidth
+                />
+                <TextField
+                  label="Horas contratadas"
+                  value={s.horas ?? ''}
+                  onChange={(e) => handleServicioChange(index, 'horas', e.target.value)}
+                  sx={{ width: 120 }}
+                  inputProps={{ inputMode: 'numeric', pattern: '\\d*', min: 0 }}
+                  error={!!(errors.servicios && errors.servicios[index])}
+                  helperText={errors.servicios ? errors.servicios[index] ?? '' : ''}
+                />
+              </Box>
+            ))}
 
-      <Button type="submit" variant="contained" sx={{ mt: 2 }}>
-        Enviar
-      </Button>
-    </Box>
+            <Button type="submit" variant="contained" sx={{ mt: 2 }}>
+              Enviar
+            </Button>
+          </Box>
 
 
 
@@ -528,51 +554,6 @@ type FormErrors = {
         </RevealOnScroll>
       </Container>
 
-      {/* Footer */}
-      <Box component="footer" bgcolor="grey.100" py={{ xs: 4, sm: 6 }}>
-        <Container maxWidth="lg" sx={{ textAlign: 'center' }}>
-          <Typography variant="body2" color="text.secondary">
-            © Cuidarte 2024.
-          </Typography>
-          <Typography variant="body2" color="text.secondary" gutterBottom>
-            098500411 – comercialcuidarte2@gmail.com
-          </Typography>
-          <Box sx={{ display: 'inline-flex', gap: 4, mt: 1 }}>
-            <Link href="https://www.instagram.com/cuidarte.sh/" target="_blank" rel="noopener">
-              <Box
-                component="span"
-                sx={{
-                  color: 'text.secondary',
-                  transition: 'color 0.3s, transform 0.3s',
-                  '&:hover': {
-                    color: 'primary.main',
-                    transform: 'rotate(20deg) scale(1.2)'
-                  },
-                  display: 'inline-flex'
-                }}
-              >
-                <InstagramIcon fontSize="large" />
-              </Box>
-            </Link>
-            <Link href="https://www.facebook.com/..." target="_blank" rel="noopener">
-              <Box
-                component="span"
-                sx={{
-                  color: 'text.secondary',
-                  transition: 'color 0.3s, transform 0.3s',
-                  '&:hover': {
-                    color: 'primary.main',
-                    transform: 'rotate(-20deg) scale(1.2)'
-                  },
-                  display: 'inline-flex'
-                }}
-              >
-                <FacebookIcon fontSize="large" />
-              </Box>
-            </Link>
-          </Box>
-        </Container>
-      </Box>
     </>
   )
 };
