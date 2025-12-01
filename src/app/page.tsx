@@ -16,27 +16,28 @@ import type { Dayjs } from 'dayjs';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import RevealOnScroll from '@/app/components/RevealOnScroll'
 import { MotionTypography } from './components/MotionTypography';
+import ComponenteMision from './components/ComponenteMison';
 import useClientes from './hook/useClientes';
 import { Cliente } from './types/cliente';
 import useFondoPortada from './hook/useFondoPortada';
 import { useEffect, useState } from 'react';
 import { ServicioContratado } from './types/servicioContratado';
-import Image from 'next/image';
+import ComponenteVision from './components/ComponenteVision';
+import ComponenteFilosofia from './components/ComponenteFilosofia';
 export default function HomePage() {
   const { addCliente } = useClientes();
   const { getFondo } = useFondoPortada();
   const [urlFondo, setUrlFondo] = useState<string | null>(null);
+
   const obtenerFondo = async () => {
     const fondo = await getFondo();
     setUrlFondo(fondo ?? null);
   };
+
   useEffect(() => {
     obtenerFondo();
   }, []);
 
-  type FormErrorsMapped = {
-    [K in keyof Partial<Cliente>]: string | null;
-  };
 
   type FormErrors = {
     id?: string | null;
@@ -282,123 +283,14 @@ export default function HomePage() {
       <Container maxWidth="lg" sx={{ py: { xs: 4, sm: 8 } }}>
         <RevealOnScroll>
           {/* Misión */}
-          <Box textAlign="center" mb={{ xs: 4, md: 6 }} px={{ xs: 2, md: 0 }}>
-            <MotionTypography
-              variant="h4"
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              whileHover={{ color: 'primary.dark', scale: 1.02 }}
-              transition={{ type: 'spring', stiffness: 200 }}
-              gutterBottom
-              sx={{ cursor: 'pointer' }}
-            >
-              Nuestra Misión
-            </MotionTypography>
-            <Stack
-              direction={{ xs: 'column', md: 'row' }}
-              spacing={4}
-              alignItems="center"
-              justifyContent="center"
-            >
-              <Box sx={{ maxWidth: 600, mx: 'auto', mb: 2 }}>
-                <CardMedia
-                  component="img"
-                  image="/fondo-cuidarte.png"
-                  alt="Imagen representando la visión"
-                  sx={{ maxWidth: 600, mx: 'auto', borderRadius: 2, mb: 2 }}
-                />
-              </Box>
-              <Typography color="text.secondary" sx={{ maxWidth: 800, mx: 'auto', lineHeight: 1.6 }}>
-                Cuidarte: así nos definimos…
-                Concebimos los cuidados como un verdadero arte, en el sentido de saber trasmitir toda la empatía y entrega a quienes lo requieren.
-                Somos un equipo multidisciplinario dedicados a brindar cuidados profesionales con más de 20 años de experiencia y formación en cuidados.
-              </Typography>
-            </Stack>
-          </Box>
+          <ComponenteMision />
 
           <Stack />
 
           {/* Visión */}
-          <Box textAlign="center" mb={{ xs: 4, md: 6 }} px={{ xs: 2, md: 0 }}>
-            <MotionTypography
-              variant="h4"
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              whileHover={{ color: 'primary.dark', scale: 1.02 }}
-              transition={{ type: 'spring', stiffness: 200 }}
-              gutterBottom
-              sx={{ cursor: 'pointer' }}
-            >
-              Nuestra Visión
-            </MotionTypography>
-            <Stack
-              direction={{ xs: 'column', md: 'row' }}
-              spacing={4}
-              alignItems="center"
-              justifyContent="center"
-            >
-              <Typography color="text.secondary" sx={{ maxWidth: 800, mx: 'auto', lineHeight: 1.6 }}>
-                Brindar tranquilidad, tanto a la familia como a la persona que requiere cuidados, es fundamental, por lo que nuestra tarea debe ser realizada por profesionales comprometidos y experientes, quienes mediante la empatía y la practicidad podrán brindar soluciones a quienes estén afrontando un quebranto de salud.
-              </Typography>
-              <CardMedia
-                component="img"
-                image="/fondo-cuidarte.png"
-                alt="Imagen representando la visión"
-                sx={{ maxWidth: 600, mx: 'auto', borderRadius: 2, mb: 2 }}
-              />
-            </Stack>
-          </Box>
+          <ComponenteVision />
           {/* Filosofia */}
-          <Box textAlign="center" mb={{ xs: 4, md: 6 }} px={{ xs: 2, md: 0 }}>
-            <MotionTypography
-              variant="h4"
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              whileHover={{ color: 'primary.dark', scale: 1.02 }}
-              transition={{ type: 'spring', stiffness: 200 }}
-              gutterBottom
-              sx={{ cursor: 'pointer' }}
-            >
-              Nuestra Filosofía
-            </MotionTypography>
-
-            <Box sx={{ maxWidth: 800, mx: 'auto', textAlign: 'left' }}>
-              <Typography paragraph color="text.secondary" sx={{ lineHeight: 1.8 }}>
-                Nos sentimos comprometidos con jerarquizar los cuidados de nuestra comunidad, brindando el máximo profesionalismo. Contamos con personal altamente calificado, vocación de servicio, supervisión permanente y un equipo dedicado a atender todas las inquietudes que surjan ante situaciones de salud que generan incertidumbre.
-              </Typography>
-
-              <Typography paragraph color="text.secondary" sx={{ lineHeight: 1.8 }}>
-                Concebimos los cuidados como una profesión que debe ser jerarquizada y valorada como tal. En ese sentido, defendemos los pilares del Sistema Nacional Integrado de Cuidados.
-              </Typography>
-
-              <Typography paragraph color="text.secondary" sx={{ lineHeight: 1.8 }}>
-                Como organización de la sociedad civil, nos comprometemos a generar acciones con la comunidad que contribuyan a resolver los cuidados entre todos/as. El trabajo en red es indispensable para fortalecer estos vínculos.
-              </Typography>
-              <CardMedia
-                component="img"
-                image="/fondo-cuidarte.png"
-                alt="Imagen representando la visión"
-                sx={{ maxWidth: 600, mx: 'auto', borderRadius: 2, mb: 2 }}
-              />
-              <Typography variant="subtitle1" gutterBottom sx={{ mt: 3 }}>
-                ¿Cómo lo hacemos?
-              </Typography>
-              <Typography paragraph color="text.secondary" sx={{ lineHeight: 1.8 }}>
-                Mediante capacitación y formación permanente, desarrollando habilidades personales y promoviendo el autocuidado como rol activo en la recuperación. Educamos al cuidador/a, a la familia y a nuestros socios, pilares fundamentales para lograr la excelencia del servicio.
-              </Typography>
-
-              <Typography variant="subtitle1" gutterBottom sx={{ mt: 3 }}>
-                Promoción y prevención
-              </Typography>
-              <Typography paragraph color="text.secondary" sx={{ lineHeight: 1.8 }}>
-                Trabajamos con las personas en la promoción de salud y prevención, herramientas fundamentales para el buen vivir. Esta es nuestra forma de contribuir al bienestar, generando vínculos de confianza que transmitan profesionalismo y compromiso.
-              </Typography>
-            </Box>
-          </Box>
-
+          <ComponenteFilosofia />
           {/* Instagram */}
           <div
             className="elfsight-app-c59f9ef4-7e7a-456c-aede-386b4a062036"

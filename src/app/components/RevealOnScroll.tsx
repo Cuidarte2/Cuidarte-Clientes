@@ -1,27 +1,72 @@
-'use client'
-import { useEffect, useRef, useState } from 'react'
-import { Box, Fade } from '@mui/material'
+"use client";
 
-interface Props { children: React.ReactNode }
+import { useEffect, useRef, useState } from "react";
+import { Box, Fade } from "@mui/material";
 
-export default function RevealOnScroll({ children }: Props) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(false)
+interface Props {
+  children: React.ReactNode;
+  /** If content is inside a scrollable container, pass its element here */
+  root?: Element | null;
+  /** Start animating a bit before fully entering the viewport */
+  rootMargin?: string;
+  /** Trigger once only */
+  once?: boolean;
+  /** Fade duration */
+  timeout?: number;
+}
+
+export default function RevealOnScroll({
+  children,
+  root = null,
+  rootMargin = "0px 0px -10% 0px",
+  once = true,
+  timeout = 600,
+}: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    // Respect reduced motion (mobile users may enable it)
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) {
+      setVisible(true);
+      return;
+    }
+
+    const el = ref.current;
+    if (!el) return;
+
     const obs = new IntersectionObserver(
-      ([entry]) => entry.isIntersecting && setVisible(true),
-      { threshold: 0.2 }
-    )
-    if (ref.current) obs.observe(ref.current)
-    return () => obs.disconnect()
-  }, [])
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          if (once) obs.disconnect();
+        } else if (!once) {
+          setVisible(false);
+        }
+      },
+      {
+        root,
+        rootMargin,
+        threshold: [0, 0.1, 0.2],
+      }
+    );
+
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [root, rootMargin, once]);
 
   return (
-    <Box ref={ref}>
-      <Fade in={visible} timeout={600}>
+    <Box
+      ref={ref}
+      sx={{
+        display: "block",
+        width: "100%",
+      }}
+    >
+      <Fade in={visible} timeout={timeout}>
         <Box>{children}</Box>
       </Fade>
     </Box>
-  )
+  );
 }
