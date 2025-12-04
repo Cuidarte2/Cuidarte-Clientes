@@ -10,6 +10,7 @@ import {
 } from '@mui/material'
 import { MotionTypography } from '../components/MotionTypography'
 import Image from 'next/image'
+import theme from '../ui/theme'
 export default function HomePage() {
 
   return (
@@ -23,7 +24,7 @@ export default function HomePage() {
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              whileHover={{ color: 'primary.dark', scale: 1.02 }}
+              whileHover={{ color: theme.palette.primary.dark, scale: 1.02 }}
               transition={{ type: 'spring', stiffness: 200 }}
               gutterBottom
               sx={{ cursor: 'pointer' }}
