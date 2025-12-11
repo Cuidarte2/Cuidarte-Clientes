@@ -76,7 +76,7 @@ export default function HomePage() {
 
                 <Box sx={{ width: "100%", mx: "auto", mt: 2 }}>
                   <Image
-                    src="/imgJyP.png" 
+                    src="/imgJyP.png"
                     alt="Promoción Jubilados"
                     width={1200}
                     height={800}
@@ -108,7 +108,7 @@ export default function HomePage() {
 
                 <Box sx={{ width: "100%", mx: "auto", mt: 2 }}>
                   <Image
-                    src="/img50.png" 
+                    src="/img50.png"
                     alt="Promoción 50% de bonificación"
                     width={1200}
                     height={800}
@@ -142,7 +142,12 @@ export default function HomePage() {
               <Typography variant="h6" gutterBottom>
                 Convenios Vigentes
               </Typography>
-              <List sx={{ columns: 2, pl: 2 }}>
+              <List
+                sx={{
+                  pl: 2,
+                  columns: { xs: 1, sm: 2 }, // 1 columna en mobile, 2 en desktop
+                }}
+              >
                 {[
                   'As. Jubilados y Pensionistas de La Paz',
                   'As. Jubilados de Coca Cola',
@@ -161,16 +166,17 @@ export default function HomePage() {
                   </ListItem>
                 ))}
               </List>
+
               <Box sx={{ width: "100%", mx: "auto", mt: 2 }}>
-                  <Image
-                    src="/imgConvenios.png" 
-                    alt="Promoción Convenios"
-                    width={1200}
-                    height={800}
-                    style={{ width: "100%", height: "auto", borderRadius: 8 }}
-                    priority
-                  />
-                </Box>
+                <Image
+                  src="/imgConvenios.png"
+                  alt="Promoción Convenios"
+                  width={1200}
+                  height={800}
+                  style={{ width: "100%", height: "auto", borderRadius: 8 }}
+                  priority
+                />
+              </Box>
 
               <Divider sx={{ my: 3 }} />
 
