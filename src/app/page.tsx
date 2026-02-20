@@ -112,7 +112,7 @@ export default function HomePage() {
             </MotionTypography>
             <Button
               component="a"
-              href="https://wa.me/59891234567?text=¡Hola%20quiero%20más%20info!"
+              href="https://wa.me/59898500411?text=¡Hola%20quiero%20más%20info!"
               target="_blank"
               rel="noopener noreferrer"
               variant="contained"
