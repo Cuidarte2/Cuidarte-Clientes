@@ -53,9 +53,9 @@ export default function ComponenteFormulario() {
   });
 
   const [servicios, setServicios] = useState<ServicioContratado[]>([
-    { servicio: 'Internación en Sanatorio', horas: 112 },
-    { servicio: 'Domicilio por Convalecencia', horas: null },
-    { servicio: 'Horas de cuidados', horas: null },
+    { servicio: 'Internación en Sanatorio', horas: 0 },
+    { servicio: 'Domicilio por Convalecencia', horas: 0 },
+    { servicio: 'Horas de cuidados', horas: 0 },
   ]);
 
   const [errors, setErrors] = useState<FormErrors>({});
@@ -218,15 +218,16 @@ export default function ComponenteFormulario() {
       component="form"
       onSubmit={handleSubmit}
       sx={{
-        maxWidth: '70%',
+        maxWidth: { xs: '100%', sm: '90%', md: '70%' },
         mx: 'auto',
         mb: 6,
         display: 'flex',
         flexDirection: 'column',
         gap: 2,
-        px: 2,
+        px: { xs: 3, sm: 2 },
       }}
     >
+
       <Typography variant="h5" textAlign="center">
         Registrate para recibir más información
       </Typography>
@@ -321,7 +322,7 @@ export default function ComponenteFormulario() {
             fullWidth
             required
             error={!!errors.celular}
-            helperText={errors.celular ??  'Permite "+" y dígitos'}
+            helperText={errors.celular ?? 'Permite "+" y dígitos'}
           />
         </Grid>
       </Grid>
@@ -351,34 +352,40 @@ export default function ComponenteFormulario() {
       </Typography>
 
       {servicios.map((s, index) => (
-        <Box
-          key={index}
-          sx={{
-            display: 'flex',
-            gap: 2,
-            alignItems: 'center',
-            flexDirection: { xs: 'column', sm: 'row' },
-          }}
-        >
-          <TextField
-            label="Servicio"
-            value={s.servicio ?? ''}
-            onChange={(e) => handleServicioChange(index, 'servicio', e.target.value)}
-            fullWidth
-          />
-          <TextField
-            label="Horas contratadas"
-            value={s.horas ?? ''}
-            onChange={(e) => handleServicioChange(index, 'horas', e.target.value)}
-            sx={{ width: { xs: '100%', sm: 120 } }}
-            inputProps={{ inputMode: 'numeric', pattern: '\\d*', min: 0 }}
-            error={!!(errors.servicios && errors.servicios[index])}
-            helperText={errors.servicios ? errors.servicios[index] ?? '' : ''}
-          />
-        </Box>
+      <Box
+    key={index}
+    sx={{
+      display: 'flex',
+      gap: 3,
+      alignItems: 'center',
+      flexDirection: { xs: 'column', sm: 'row' },
+      mb: 2,
+    }}
+  >
+    <Typography
+      variant="h6"
+      sx={{
+        fontWeight: 'bold',
+        fontSize: { xs: '1.2rem', sm: '1.1rem', md: '1.2rem' },
+        textAlign: { xs: 'center', sm: 'left' },
+        flex: 1,
+      }}
+    >
+      {s.servicio ?? ''}
+    </Typography>
+
+    <TextField
+      label="Horas contratadas"
+      value={s.horas ?? ''}
+      onChange={(e) => handleServicioChange(index, 'horas', e.target.value)}
+      sx={{ width: { xs: '100%', sm: '60%' } }}
+      inputProps={{ inputMode: 'numeric', pattern: '\\d*', min: 0 }}
+      error={!!(errors.servicios && errors.servicios[index])}
+      helperText={errors.servicios ? errors.servicios[index] ?? '' : ''}
+    />
+  </Box>
 
       ))}
-
       <Button type="submit" variant="contained" sx={{ mt: 2 }}>
         Enviar
       </Button>
