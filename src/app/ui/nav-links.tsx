@@ -16,6 +16,7 @@ import { useState } from "react";
 const links = [
   { href: "/servicios", name: "Servicios" },
   { href: "/beneficios", name: "Beneficios" },
+  { href: "/planes", name: "Planes" },
 ];
 
 export default function NavLinks() {
